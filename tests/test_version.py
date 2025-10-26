@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 
-def test_version_format():
+def test_version_format() -> None:
     """Test that version follows semantic versioning format."""
     from loc_treemap import __version__
 
@@ -13,7 +13,7 @@ def test_version_format():
     assert re.match(pattern, __version__), f"Version {__version__} doesn't follow X.Y.Z format"
 
 
-def test_version_consistency():
+def test_version_consistency() -> None:
     """Test that version is consistent across all files."""
     from loc_treemap import __version__
 
@@ -31,7 +31,7 @@ def test_version_consistency():
             )
 
 
-def test_version_info():
+def test_version_info() -> None:
     """Test that version_info tuple is correctly generated."""
     from loc_treemap import __version__, __version_info__
 
@@ -42,7 +42,7 @@ def test_version_info():
     ), f"Version info mismatch: expected {expected}, got {__version_info__}"
 
 
-def test_package_imports():
+def test_package_imports() -> None:
     """Test that the package can be imported."""
     import loc_treemap
 

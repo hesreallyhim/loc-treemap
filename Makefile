@@ -65,6 +65,9 @@ test-cov: install-dev  ## Run tests with coverage report
 
 check: lint type-check test  ## Run all quality checks
 
+treemap: install  ## Generate and display the LOC treemap
+	$(PYTHON) -m loc_treemap --root . --output treemap.html --min-lines 5
+
 clean:  ## Clean up build artifacts and cache files
 	rm -rf build dist *.egg-info
 	rm -rf .pytest_cache .mypy_cache .ruff_cache
