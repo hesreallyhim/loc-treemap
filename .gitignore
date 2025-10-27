@@ -152,3 +152,5 @@ ehthumbs.db
 
 # Ruff
 .ruff_cache/
+
+treemap.html
