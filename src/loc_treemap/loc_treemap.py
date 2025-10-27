@@ -42,6 +42,18 @@ PY_SUFFIXES = {".py"}
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments for the treemap generator.
+
+    Returns:
+        argparse.Namespace: Parsed command-line arguments containing:
+            - root: Root directory to scan
+            - metric: Radon metric to visualize (sloc, loc, or lloc)
+            - min_lines: Minimum line threshold for files to include
+            - exclude: List of directory/file names to exclude
+            - follow_symlinks: Whether to follow symbolic links
+            - max_depth: Maximum directory depth to traverse
+            - output: Output HTML file path
+    """
     p = argparse.ArgumentParser(
         description="Generate an interactive treemap of a Python tree by lines of code (Radon)."
     )
@@ -82,7 +94,17 @@ def iter_python_files(
     follow_symlinks: bool,
     max_depth: int,
 ) -> Iterable[tuple[Path, int]]:
-    """Yield (file_path, depth) for Python files under root with filters applied."""
+    """Iterate over Python files in directory tree with filtering.
+
+    Args:
+        root: Root directory path to start scanning from.
+        excludes: Set of directory/file names to exclude from traversal.
+        follow_symlinks: If True, follow symbolic links during traversal.
+        max_depth: Maximum directory depth to traverse (0 = unlimited).
+
+    Yields:
+        tuple[Path, int]: Tuples of (file_path, depth) for each Python file found.
+    """
     root = root.resolve()
     stack: list[tuple[Path, int]] = [(root, 0)]
     while stack:
@@ -111,11 +133,17 @@ def iter_python_files(
 
 
 def metric_from_radon(text: str, which: str) -> int:
-    """
-    Compute raw metrics using radon.raw.analyze and select one of:
-      - 'loc'  : total lines of code (includes blanks/comments)
-      - 'sloc' : source lines of code
-      - 'lloc' : logical lines of code
+    """Compute code metrics using Radon analysis.
+
+    Args:
+        text: Source code text to analyze.
+        which: Metric type to compute. One of:
+            - 'loc': Total lines of code (includes blanks/comments)
+            - 'sloc': Source lines of code
+            - 'lloc': Logical lines of code
+
+    Returns:
+        int: The computed metric value, or 0 if analysis fails.
     """
     try:
         rm = radon_analyze(text)
@@ -131,7 +159,19 @@ def metric_from_radon(text: str, which: str) -> int:
 def build_rows(
     root: Path, files: Iterable[tuple[Path, int]], which: str, min_lines: int
 ) -> pd.DataFrame:
-    """Create rows for each Python file and retain directory parts."""
+    """Build DataFrame rows from Python files with metric calculations.
+
+    Args:
+        root: Root directory path for computing relative paths.
+        files: Iterable of (file_path, depth) tuples to process.
+        which: Metric type to compute ('loc', 'sloc', or 'lloc').
+        min_lines: Minimum metric value threshold to include files.
+
+    Returns:
+        pd.DataFrame: DataFrame with columns ['parts', 'name', 'value', 'full_path']
+            containing file information and metrics. Returns empty DataFrame if no
+            files meet the criteria.
+    """
     rows: list[dict[str, Any]] = []
 
     for fpath, _depth in files:
@@ -160,7 +200,21 @@ def build_rows(
 
 
 def build_tree_dataframe(df: pd.DataFrame, root: Path) -> pd.DataFrame:
-    """Create a dataframe suitable for Plotly treemap with directory aggregation."""
+    """Build hierarchical tree DataFrame for Plotly treemap visualization.
+
+    Aggregates file metrics into parent directories and creates a hierarchical
+    structure with proper parent-child relationships for treemap rendering.
+
+    Args:
+        df: Input DataFrame with columns ['parts', 'name', 'value', 'full_path']
+            containing file information.
+        root: Root directory Path for labeling the tree root.
+
+    Returns:
+        pd.DataFrame: Hierarchical DataFrame with columns ['id', 'label', 'parent',
+            'value', 'full_path', 'is_dir'] suitable for Plotly treemap. Includes
+            nodes for root, all directories, and all files.
+    """
 
     dir_totals: dict[tuple[str, ...], int] = defaultdict(int)
     total_value = int(df["value"].sum())
@@ -215,6 +269,15 @@ def build_tree_dataframe(df: pd.DataFrame, root: Path) -> pd.DataFrame:
 
 
 def main() -> int:
+    """Main entry point for the treemap generator.
+
+    Parses command-line arguments, scans Python files, computes metrics,
+    builds a hierarchical tree structure, and generates an interactive
+    HTML treemap visualization.
+
+    Returns:
+        int: Exit code (0 for success, 1 for no files found, 2 for invalid root).
+    """
     args = parse_args()
     root = Path(args.root).resolve()
     if not root.exists() or not root.is_dir():
