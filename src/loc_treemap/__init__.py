@@ -1,4 +1,4 @@
-"""Generate a treemap visualization of your codebase reprebased on the number of lines of code"""
+"""Generate a treemap visualization of your codebase based on the number of lines of code"""
 
 from .__version__ import __version__, __version_info__
 
