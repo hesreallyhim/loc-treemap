@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable, Mapping
 
 import pandas as pd
 
@@ -64,7 +64,7 @@ def collect_scc_file_stats(
     excludes: set[str],
     follow_symlinks: bool,
     max_depth: int,
-) -> list[tuple[Path, dict[str, object]]]:
+) -> list[tuple[Path, Mapping[str, Any]]]:
     """Run scc and return filtered per-file statistics."""
     cmd = [
         "scc",
@@ -105,7 +105,7 @@ def collect_scc_file_stats(
     except json.JSONDecodeError as exc:
         raise RuntimeError("Unable to parse scc JSON output.") from exc
 
-    records: list[tuple[Path, dict[str, object]]] = []
+    records: list[tuple[Path, Mapping[str, Any]]] = []
     for language_block in payload:
         for file_stats in language_block.get("Files", []):
             location = Path(file_stats.get("Location", ""))
@@ -128,13 +128,13 @@ def collect_scc_file_stats(
 
 
 def build_rows_from_scc(
-    file_stats: Iterable[tuple[Path, dict[str, object]]],
+    file_stats: Iterable[tuple[Path, Mapping[str, Any]]],
     *,
     metric_field: str,
     min_lines: int,
 ) -> pd.DataFrame:
     """Build DataFrame rows from scc statistics."""
-    rows: list[dict[str, object]] = []
+    rows: list[dict[str, Any]] = []
 
     for rel_path, stats in file_stats:
         value_raw = stats.get(metric_field, 0)

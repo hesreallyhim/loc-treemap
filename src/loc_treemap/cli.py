@@ -13,12 +13,16 @@ from loc_treemap.analyzer import (
 )
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args() -> argparse.ArgumentParser:
     """Parse command-line arguments for the treemap generator."""
     backends = available_backends()
     metrics = available_metrics()
     parser = argparse.ArgumentParser(
-        description="Generate an interactive treemap of a codebase by lines of code."
+        description=(
+            "Generate an interactive treemap of a codebase by lines of code.\n\n"
+            "Tip: install the scc CLI for huge speedups; Radon ships with the package and is the"
+            " fallback when scc is missing (and the only backend that supports --metric lloc)."
+        )
     )
     parser.add_argument(
         "--backend",
