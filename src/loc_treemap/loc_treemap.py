@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 import plotly.io as pio
 
@@ -74,7 +75,13 @@ def main() -> int:
     )
 
     out_path = Path(args.output).resolve()
-    pio.write_html(fig, file=str(out_path), auto_open=_auto_open_enabled(), include_plotlyjs="cdn")
+    include_plotlyjs: Any = "cdn"
+    pio.write_html(
+        fig,
+        file=str(out_path),
+        auto_open=_auto_open_enabled(),
+        include_plotlyjs=include_plotlyjs,
+    )
     print(f"Wrote {out_path} (backend={backend_name}, metric={metric_label})")
     return 0
 
