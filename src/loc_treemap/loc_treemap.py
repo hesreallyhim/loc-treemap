@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-Interactive treemap of a Python codebase by lines of code (Radon).
+Interactive treemap of a Python codebase by lines of code using scc.
 
 - Hierarchy: dir → subdir → ... → filename
-- Metric: --metric {sloc,loc,lloc}  (default: sloc)
+- Metric: --metric {code,lines,comment,blank,complexity,sloc,loc}  (default: code)
 - Saves/opens an interactive HTML: treemap_loc.html
 
-Requires:  pip install plotly pandas radon
+Requires:  pip install plotly pandas
+           install scc (https://github.com/boyter/scc)
 """
 
 from __future__ import annotations
 
 import argparse
-import os
+import json
+import subprocess
 import sys
 from collections import defaultdict
 from collections.abc import Iterable
@@ -22,7 +24,6 @@ from typing import Any
 import pandas as pd
 import plotly.express as px
 import plotly.io as pio
-from radon.raw import analyze as radon_analyze  # SLOC/LOC/LLOC.
 
 DEFAULT_EXCLUDES = {
     ".git",
@@ -38,7 +39,18 @@ DEFAULT_EXCLUDES = {
     "dist",
     "build",
 }
-PY_SUFFIXES = {".py"}
+SCC_METRIC_FIELDS = {
+    "code": "Code",
+    "lines": "Lines",
+    "comment": "Comment",
+    "blank": "Blank",
+    "complexity": "Complexity",
+    "sloc": "Code",
+    "loc": "Lines",
+}
+SCC_UNSUPPORTED_METRICS = {
+    "lloc": "Logical lines of code is not available from scc.",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -47,7 +59,7 @@ def parse_args() -> argparse.Namespace:
     Returns:
         argparse.Namespace: Parsed command-line arguments containing:
             - root: Root directory to scan
-            - metric: Radon metric to visualize (sloc, loc, or lloc)
+            - metric: scc metric to visualize
             - min_lines: Minimum line threshold for files to include
             - exclude: List of directory/file names to exclude
             - follow_symlinks: Whether to follow symbolic links
@@ -55,15 +67,15 @@ def parse_args() -> argparse.Namespace:
             - output: Output HTML file path
     """
     p = argparse.ArgumentParser(
-        description="Generate an interactive treemap of a Python tree by lines of code (Radon)."
+        description="Generate an interactive treemap of a Python tree by lines of code (scc)."
     )
     p.add_argument("--root", type=str, default=".", help="Root directory to scan (default: .)")
     p.add_argument(
         "--metric",
-        type=str,
-        default="sloc",
-        choices=["sloc", "loc", "lloc"],
-        help="Radon metric to visualize (default: sloc)",
+        type=str.lower,
+        default="code",
+        choices=["code", "lines", "comment", "blank", "complexity", "sloc", "loc", "lloc"],
+        help="scc metric to visualize (default: code). 'sloc' and 'loc' are aliases for code/lines.",
     )
     p.add_argument(
         "--min-lines",
@@ -87,109 +99,119 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-def iter_python_files(
+def resolve_metric_choice(metric: str) -> str:
+    """Map the CLI metric choice to the corresponding scc JSON field."""
+    if metric in SCC_UNSUPPORTED_METRICS:
+        raise ValueError(SCC_UNSUPPORTED_METRICS[metric])
+    try:
+        return SCC_METRIC_FIELDS[metric]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported metric: {metric}") from exc
+
+
+def should_exclude(rel_path: Path, excludes: set[str]) -> bool:
+    """Return True if any component of the relative path is in the exclude set."""
+    return any(part in excludes for part in rel_path.parts)
+
+
+def collect_scc_file_stats(
     root: Path,
     *,
     excludes: set[str],
     follow_symlinks: bool,
     max_depth: int,
-) -> Iterable[tuple[Path, int]]:
-    """Iterate over Python files in directory tree with filtering.
-
-    Args:
-        root: Root directory path to start scanning from.
-        excludes: Set of directory/file names to exclude from traversal.
-        follow_symlinks: If True, follow symbolic links during traversal.
-        max_depth: Maximum directory depth to traverse (0 = unlimited).
-
-    Yields:
-        tuple[Path, int]: Tuples of (file_path, depth) for each Python file found.
-    """
-    root = root.resolve()
-    stack: list[tuple[Path, int]] = [(root, 0)]
-    while stack:
-        current, depth = stack.pop()
-        try:
-            with os.scandir(current) as it:
-                for entry in it:
-                    name = entry.name
-                    if name in excludes:
-                        continue
-                    try:
-                        if entry.is_symlink() and not follow_symlinks:
-                            continue
-                        if entry.is_dir(follow_symlinks=follow_symlinks):
-                            if max_depth == 0 or depth + 1 < max_depth:
-                                stack.append((Path(entry.path), depth + 1))
-                        elif (
-                            entry.is_file(follow_symlinks=follow_symlinks)
-                            and Path(name).suffix in PY_SUFFIXES
-                        ):
-                            yield (Path(entry.path), depth)
-                    except OSError:
-                        continue
-        except (NotADirectoryError, PermissionError, FileNotFoundError):
-            continue
-
-
-def metric_from_radon(text: str, which: str) -> int:
-    """Compute code metrics using Radon analysis.
-
-    Args:
-        text: Source code text to analyze.
-        which: Metric type to compute. One of:
-            - 'loc': Total lines of code (includes blanks/comments)
-            - 'sloc': Source lines of code
-            - 'lloc': Logical lines of code
+) -> list[tuple[Path, dict[str, Any]]]:
+    """Run scc and return filtered per-file statistics.
 
     Returns:
-        int: The computed metric value, or 0 if analysis fails.
+        A list of (relative_path, stats_dict) tuples for files that satisfy the
+        exclude and depth filters.
     """
+    cmd = [
+        "scc",
+        "--format",
+        "json",
+        "--by-file",
+        "--include-ext",
+        "py",
+        ".",
+    ]
+    if follow_symlinks:
+        cmd.append("--include-symlinks")
+    for name in sorted(excludes):
+        cmd.extend(["--exclude-dir", name])
+        cmd.extend(["--exclude-file", name])
+
     try:
-        rm = radon_analyze(text)
-        if which == "loc":
-            return int(rm.loc)
-        if which == "lloc":
-            return int(rm.lloc)
-        return int(rm.sloc)
-    except Exception:
-        return 0
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True,
+            cwd=root,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(
+            "scc executable not found. Install scc and ensure it is on PATH."
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        stderr = exc.stderr.strip()
+        msg = f"scc failed with exit code {exc.returncode}"
+        if stderr:
+            msg = f"{msg}: {stderr}"
+        raise RuntimeError(msg) from exc
+
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Unable to parse scc JSON output.") from exc
+
+    records: list[tuple[Path, dict[str, Any]]] = []
+    for language_block in payload:
+        for file_stats in language_block.get("Files", []):
+            location = Path(file_stats.get("Location", ""))
+            if not location:
+                continue
+            abs_path = location if location.is_absolute() else root / location
+            try:
+                rel_path = abs_path.relative_to(root)
+            except ValueError:
+                # Skip files outside the requested root (unexpected but defensive).
+                continue
+            if should_exclude(rel_path, excludes):
+                continue
+            depth = len(rel_path.parts) - 1
+            if max_depth and depth >= max_depth:
+                continue
+            records.append((rel_path, file_stats))
+
+    return records
 
 
 def build_rows(
-    root: Path, files: Iterable[tuple[Path, int]], which: str, min_lines: int
+    file_stats: Iterable[tuple[Path, dict[str, Any]]],
+    *,
+    metric_field: str,
+    min_lines: int,
 ) -> pd.DataFrame:
-    """Build DataFrame rows from Python files with metric calculations.
-
-    Args:
-        root: Root directory path for computing relative paths.
-        files: Iterable of (file_path, depth) tuples to process.
-        which: Metric type to compute ('loc', 'sloc', or 'lloc').
-        min_lines: Minimum metric value threshold to include files.
-
-    Returns:
-        pd.DataFrame: DataFrame with columns ['parts', 'name', 'value', 'full_path']
-            containing file information and metrics. Returns empty DataFrame if no
-            files meet the criteria.
-    """
+    """Build DataFrame rows from scc statistics."""
     rows: list[dict[str, Any]] = []
 
-    for fpath, _depth in files:
+    for rel_path, stats in file_stats:
+        value_raw = stats.get(metric_field, 0)
         try:
-            text = Path(fpath).read_text(encoding="utf-8", errors="ignore")
-        except Exception:
+            value = int(value_raw)
+        except (TypeError, ValueError):
             continue
-        value = metric_from_radon(text, which)
         if value < min_lines:
             continue
-        rel = fpath.relative_to(root)
-        parts = list(rel.parts)
+        parts = list(rel_path.parts)
         rows.append(
             {
                 "parts": parts[:-1],
                 "name": parts[-1],
                 "value": value,
-                "full_path": str(rel),
+                "full_path": str(rel_path),
             }
         )
 
@@ -286,15 +308,28 @@ def main() -> int:
 
     excludes = set(args.exclude) | DEFAULT_EXCLUDES
 
-    py_files = list(
-        iter_python_files(
+    try:
+        metric_field = resolve_metric_choice(args.metric)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        file_stats = collect_scc_file_stats(
             root,
             excludes=excludes,
             follow_symlinks=args.follow_symlinks,
             max_depth=args.max_depth,
         )
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    df = build_rows(
+        file_stats,
+        metric_field=metric_field,
+        min_lines=args.min_lines,
     )
-    df = build_rows(root, py_files, which=args.metric, min_lines=args.min_lines)
 
     if df.empty:
         print("No Python files matched the criteria.", file=sys.stderr)

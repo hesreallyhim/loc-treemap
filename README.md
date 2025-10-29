@@ -183,7 +183,8 @@ You can add additional exclusions with the `--exclude` option.
 - Dependencies (automatically installed):
   - `plotly` - For generating interactive visualizations
   - `pandas` - For data manipulation
-  - `radon` - For code metrics analysis
+- External tool (install separately):
+  - [`scc`](https://github.com/boyter/scc) - For fast code metrics analysis
 
 ## Development
 
@@ -279,5 +280,5 @@ Contributions are welcome! Some ways to contribute:
 ## Acknowledgments
 
 - Built with [Plotly](https://plotly.com/) for interactive visualizations
-- Uses [Radon](https://radon.readthedocs.io/) for code metrics analysis
+- Uses [scc](https://github.com/boyter/scc) for code metrics analysis
 - Inspired by various code visualization tools and the need for better codebase understanding
