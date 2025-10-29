@@ -71,7 +71,7 @@ python -m loc_treemap --output my_project_treemap.html
 | Option | Description | Default |
 |--------|-------------|---------|
 | `--root` | Root directory to analyze | Current directory (`.`) |
-| `--backend` | Metrics backend (`radon` ships with the package, `scc` optional) | `radon` |
+| `--backend` | Metrics backend (`radon` ships with the package, `scc` optional) | Auto *(scc if available, otherwise radon)* |
 | `--metric` | Metric to visualize (`sloc`, `loc`, `lloc`, plus `code`, `lines`, `comment`, `blank`, `complexity` with `--backend scc`) | `sloc` |
 | `--min-lines` | Ignore files below this line count | `0` |
 | `--exclude` | Additional directories/files to exclude | `[]` |
@@ -79,7 +79,7 @@ python -m loc_treemap --output my_project_treemap.html
 | `--max-depth` | Maximum directory depth (0 = unlimited) | `0` |
 | `--output` | Output HTML file path | `treemap_loc.html` |
 
-Once you've installed `scc`, you can make it the default by exporting `LOC_TREEMAP_BACKEND=scc`.
+Once you've installed `scc`, it will be chosen automatically. To pin a backend explicitly, export `LOC_TREEMAP_BACKEND=scc` (or `radon`). Requests for `--metric lloc` fall back to Radon even when scc is available.
 
 ### Python API
 

@@ -7,7 +7,7 @@ Interactive treemap of a Python codebase by lines of code.
 - Saves/opens an interactive HTML: treemap_loc.html
 
 Built-in Radon backend ships by default (supports SLOC/LOC/LLOC).
-Install scc (https://github.com/boyter/scc) to enable the high-performance backend.
+If scc (https://github.com/boyter/scc) is installed, it is used automatically for faster runs.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from abc import ABC, abstractmethod
@@ -47,8 +48,8 @@ DEFAULT_EXCLUDES = {
     "build",
 }
 PY_SUFFIXES = {".py"}
-DEFAULT_BACKEND = "radon"
 BACKEND_ENV_VAR = "LOC_TREEMAP_BACKEND"
+FALLBACK_BACKEND = "radon"
 
 
 class MetricsRunner(ABC):
@@ -174,16 +175,35 @@ ALL_METRICS = sorted({metric for runner in RUNNERS.values() for metric in runner
 DEFAULT_METRIC = "sloc"
 
 
-def select_backend(name: str | None) -> tuple[str, MetricsRunner]:
-    """Determine which backend to use, considering CLI argument and environment."""
+def detect_default_backend() -> str:
+    """Return the preferred backend when none is specified."""
+    if shutil.which("scc"):
+        return "scc"
+    return FALLBACK_BACKEND
+
+
+def select_backend(name: str | None) -> tuple[str, MetricsRunner, bool]:
+    """Determine which backend to use, considering CLI argument, env, and availability."""
+    explicit = False
     if name:
         backend_name = name.lower()
+        explicit = True
     else:
-        backend_name = os.environ.get(BACKEND_ENV_VAR, DEFAULT_BACKEND).lower()
+        env_value = os.environ.get(BACKEND_ENV_VAR, "").strip().lower()
+        if env_value:
+            backend_name = env_value
+            explicit = True
+        else:
+            backend_name = detect_default_backend()
     if backend_name not in RUNNERS:
         available = ", ".join(RUNNERS)
         raise ValueError(f"Unknown backend '{backend_name}'. Available backends: {available}.")
-    return backend_name, RUNNERS[backend_name]
+    if backend_name == "scc" and not shutil.which("scc"):
+        raise RuntimeError(
+            "scc backend selected but the 'scc' executable was not found on PATH. "
+            "Install scc or choose --backend radon."
+        )
+    return backend_name, RUNNERS[backend_name], explicit
 
 
 def parse_args() -> argparse.Namespace:
@@ -208,8 +228,8 @@ def parse_args() -> argparse.Namespace:
         choices=RUNNERS.keys(),
         default=None,
         help=(
-            "Metrics backend to use (default: radon). "
-            "Install scc and pass --backend scc (or set LOC_TREEMAP_BACKEND) for better performance."
+            "Metrics backend to use. By default the tool selects scc when available,"
+            " otherwise Radon. Override via --backend or LOC_TREEMAP_BACKEND."
         ),
     )
     p.add_argument("--root", type=str, default=".", help="Root directory to scan (default: .)")
@@ -418,15 +438,40 @@ def analyze_directory(
         (dataframe, metric_label, backend_name)
     """
     root = root.resolve()
-    backend_name, runner = select_backend(backend)
-    df, label = runner.analyze(
-        root,
-        metric=metric,
-        min_lines=min_lines,
-        excludes=excludes,
-        follow_symlinks=follow_symlinks,
-        max_depth=max_depth,
-    )
+    backend_name, runner, explicit = select_backend(backend)
+    metric_lower = metric.lower()
+    try:
+        df, label = runner.analyze(
+            root,
+            metric=metric,
+            min_lines=min_lines,
+            excludes=excludes,
+            follow_symlinks=follow_symlinks,
+            max_depth=max_depth,
+        )
+    except ValueError as exc:
+        if (
+            not explicit
+            and backend_name != FALLBACK_BACKEND
+            and FALLBACK_BACKEND in RUNNERS
+            and metric_lower == "lloc"
+        ):
+            fallback_runner = RUNNERS[FALLBACK_BACKEND]
+            df, label = fallback_runner.analyze(
+                root,
+                metric=metric,
+                min_lines=min_lines,
+                excludes=excludes,
+                follow_symlinks=follow_symlinks,
+                max_depth=max_depth,
+            )
+            backend_name = FALLBACK_BACKEND
+            print(
+                "info: metric 'lloc' requires Radon; falling back to radon backend.",
+                file=sys.stderr,
+            )
+        else:
+            raise
     return df, label, backend_name
 def build_rows_from_scc(
     file_stats: Iterable[tuple[Path, dict[str, Any]]],
