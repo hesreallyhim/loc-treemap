@@ -78,6 +78,7 @@ python -m loc_treemap --output my_project_treemap.html
 | `--follow-symlinks` | Follow symbolic links | `False` |
 | `--max-depth` | Maximum directory depth (0 = unlimited) | `0` |
 | `--output` | Output HTML file path | `treemap_loc.html` |
+| `--show-default-backend` | Print which backend would be chosen automatically and exit | _n/a_ |
 
 Once you've installed `scc`, it will be chosen automatically. To pin a backend explicitly, export `LOC_TREEMAP_BACKEND=scc` (or `radon`). Requests for `--metric lloc` fall back to Radon even when scc is available.
 

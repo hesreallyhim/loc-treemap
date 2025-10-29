@@ -40,6 +40,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 import loc_treemap.loc_treemap as lt
+from loc_treemap.analyzer import available_backends
 
 DEFAULT_ROOTS = [
     REPO_BASE / "antipasta",
@@ -49,7 +50,7 @@ DEFAULT_ROOTS = [
 ]
 
 DEFAULT_METRICS = ["sloc", "loc"]
-DEFAULT_BACKENDS = list(lt.RUNNERS.keys())
+DEFAULT_BACKENDS = list(available_backends().keys())
 
 
 @dataclass
@@ -211,9 +212,10 @@ def main() -> int:
     args = parse_args()
     metrics = [m.strip().lower() for m in args.metrics.split(",") if m.strip()]
     backends_input = [b.strip().lower() for b in args.backends.split(",") if b.strip()]
+    available_backend_keys = set(available_backends().keys())
     backends: list[str] = []
     for backend in backends_input:
-        if backend not in lt.RUNNERS:
+        if backend not in available_backend_keys:
             print(f"warning: skipping unknown backend '{backend}'")
             continue
         backends.append(backend)

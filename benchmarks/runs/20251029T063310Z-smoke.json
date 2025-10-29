@@ -1,0 +1,178 @@
+[
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 0.2827014579961542,
+    "files": 165,
+    "total_value": 15384,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 0.25297633299487643,
+    "files": 165,
+    "total_value": 23520,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 0.04092204102198593,
+    "files": 107,
+    "total_value": 10000,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 0.01839854201534763,
+    "files": 107,
+    "total_value": 15215,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 0.024512083997251466,
+    "files": 10,
+    "total_value": 1470,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 0.02172962500480935,
+    "files": 10,
+    "total_value": 1875,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 0.010391457995865494,
+    "files": 10,
+    "total_value": 1470,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 0.009478582971496508,
+    "files": 10,
+    "total_value": 1875,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 9.679821958998218,
+    "files": 4466,
+    "total_value": 401479,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 9.250096167001175,
+    "files": 4466,
+    "total_value": 580645,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 0.399433709011646,
+    "files": 4463,
+    "total_value": 445515,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 0.37855483300518245,
+    "files": 4463,
+    "total_value": 580335,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 3.097651666001184,
+    "files": 222,
+    "total_value": 68347,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 3.0390081249934155,
+    "files": 222,
+    "total_value": 88215,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "sloc",
+    "metric_display": "SLOC",
+    "duration_sec": 0.04152862500632182,
+    "files": 222,
+    "total_value": 75574,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  },
+  {
+    "label": "smoke",
+    "backend": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "loc",
+    "metric_display": "LOC",
+    "duration_sec": 0.03911804102244787,
+    "files": 222,
+    "total_value": 88215,
+    "timestamp": "2025-10-29T06:33:10+00:00"
+  }
+]
