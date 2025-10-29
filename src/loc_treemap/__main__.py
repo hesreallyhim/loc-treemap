@@ -1,17 +1,13 @@
-"""Main entry point for the LOC treemap visualization."""
-import sys
-from pathlib import Path
+"""Module entry point mapping to :func:`loc_treemap.loc_treemap.main`."""
 
 from loc_treemap.loc_treemap import main as generate_treemap
 
 
-def main() -> None:
-    # Get the root directory and output file from command line arguments
-    root_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
-    output_file = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("treemap.html")
+def main() -> int:
+    """Invoke the CLI entry point and propagate its exit code."""
 
-    # Generate the LOC treemap
-    generate_treemap()
+    return generate_treemap()
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

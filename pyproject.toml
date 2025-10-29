@@ -29,6 +29,7 @@ dependencies = [
     "plotly>=5.0.0",
     "pandas>=2.0.0",
     "click>=8.0.0",
+    "radon>=5.1.0",
 ]
 
 [project.optional-dependencies]
@@ -99,6 +100,10 @@ warn_no_return = true
 pretty = true
 show_error_codes = true
 show_error_context = true
+
+[[tool.mypy.overrides]]
+module = "radon.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

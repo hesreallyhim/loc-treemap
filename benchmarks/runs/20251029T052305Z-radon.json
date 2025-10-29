@@ -1,0 +1,74 @@
+[
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "sloc",
+    "duration_sec": 0.2936808749946067,
+    "files": 165,
+    "total_value": 15384,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "loc",
+    "duration_sec": 0.25714575000165496,
+    "files": 165,
+    "total_value": 23520,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "sloc",
+    "duration_sec": 0.02632800000719726,
+    "files": 10,
+    "total_value": 1470,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "loc",
+    "duration_sec": 0.020834249997278675,
+    "files": 10,
+    "total_value": 1875,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "sloc",
+    "duration_sec": 9.971979791997,
+    "files": 4466,
+    "total_value": 401479,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "loc",
+    "duration_sec": 9.605846999998903,
+    "files": 4466,
+    "total_value": 580645,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "sloc",
+    "duration_sec": 3.230566332989838,
+    "files": 222,
+    "total_value": 68347,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  },
+  {
+    "label": "radon",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "loc",
+    "duration_sec": 3.1784443750075297,
+    "files": 222,
+    "total_value": 88215,
+    "timestamp": "2025-10-29T05:23:05+00:00"
+  }
+]

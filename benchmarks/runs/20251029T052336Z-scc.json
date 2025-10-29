@@ -1,0 +1,74 @@
+[
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "sloc",
+    "duration_sec": 0.03532179100147914,
+    "files": 107,
+    "total_value": 10000,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/antipasta",
+    "metric": "loc",
+    "duration_sec": 0.01874879100068938,
+    "files": 107,
+    "total_value": 15215,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "sloc",
+    "duration_sec": 0.010068625007988885,
+    "files": 10,
+    "total_value": 1470,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/trackignore",
+    "metric": "loc",
+    "duration_sec": 0.009342583012767136,
+    "files": 10,
+    "total_value": 1875,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "sloc",
+    "duration_sec": 0.45318779100489337,
+    "files": 4463,
+    "total_value": 445515,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langchain",
+    "metric": "loc",
+    "duration_sec": 0.4134118329966441,
+    "files": 4463,
+    "total_value": 580335,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "sloc",
+    "duration_sec": 0.04780408399528824,
+    "files": 222,
+    "total_value": 75574,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  },
+  {
+    "label": "scc",
+    "repo": "/Users/hesreallyhim/coding/projects/langgraph",
+    "metric": "loc",
+    "duration_sec": 0.04233574999670964,
+    "files": 222,
+    "total_value": 88215,
+    "timestamp": "2025-10-29T05:23:36+00:00"
+  }
+]

@@ -51,6 +51,7 @@ python -m loc_treemap --root /path/to/project
 python -m loc_treemap --metric sloc  # Source lines (default)
 python -m loc_treemap --metric loc   # Total lines
 python -m loc_treemap --metric lloc  # Logical lines
+python -m loc_treemap --backend scc --metric code  # Fast path (requires scc)
 
 # Filter small files
 python -m loc_treemap --min-lines 50
@@ -70,12 +71,15 @@ python -m loc_treemap --output my_project_treemap.html
 | Option | Description | Default |
 |--------|-------------|---------|
 | `--root` | Root directory to analyze | Current directory (`.`) |
-| `--metric` | Metric to visualize (`sloc`, `loc`, `lloc`) | `sloc` |
+| `--backend` | Metrics backend (`radon` ships with the package, `scc` optional) | `radon` |
+| `--metric` | Metric to visualize (`sloc`, `loc`, `lloc`, plus `code`, `lines`, `comment`, `blank`, `complexity` with `--backend scc`) | `sloc` |
 | `--min-lines` | Ignore files below this line count | `0` |
 | `--exclude` | Additional directories/files to exclude | `[]` |
 | `--follow-symlinks` | Follow symbolic links | `False` |
 | `--max-depth` | Maximum directory depth (0 = unlimited) | `0` |
 | `--output` | Output HTML file path | `treemap_loc.html` |
+
+Once you've installed `scc`, you can make it the default by exporting `LOC_TREEMAP_BACKEND=scc`.
 
 ### Python API
 
@@ -183,8 +187,9 @@ You can add additional exclusions with the `--exclude` option.
 - Dependencies (automatically installed):
   - `plotly` - For generating interactive visualizations
   - `pandas` - For data manipulation
-- External tool (install separately):
-  - [`scc`](https://github.com/boyter/scc) - For fast code metrics analysis
+  - `radon` - Bundled metrics backend (SLOC/LOC/LLOC)
+- Optional tool (install separately):
+  - [`scc`](https://github.com/boyter/scc) - High-performance backend for large repos
 
 ## Development
 
@@ -280,5 +285,5 @@ Contributions are welcome! Some ways to contribute:
 ## Acknowledgments
 
 - Built with [Plotly](https://plotly.com/) for interactive visualizations
-- Uses [scc](https://github.com/boyter/scc) for code metrics analysis
+- Computes metrics with [Radon](https://radon.readthedocs.io/) by default and can leverage [scc](https://github.com/boyter/scc) for high-performance analysis
 - Inspired by various code visualization tools and the need for better codebase understanding
